@@ -127,7 +127,7 @@ object SimInfoSync {
 
     // USSD kodlari ro'yxati o'zgarganda oshiriladi — eski (xato kodlar bilan sarflangan)
     // urinishlar nolga tushadi va yangi kodlar bilan qayta sinaladi.
-    private const val USSD_CODES_VERSION = 2
+    private const val USSD_CODES_VERSION = 3
     private const val KEY_USSD_CODES_VERSION = "ussd_codes_version"
 
     // Operatorlarning "o'z raqamimni bilish" USSD kodlari. Har bir operator uchun bir nechta
@@ -139,8 +139,8 @@ object SimInfoSync {
     private val USSD_NUMBER_CODES: List<Pair<String, List<String>>> = listOf(
         "ucell" to listOf("*450#", "*120#"),
         "beeline" to listOf("*148#"),
-        "mobiuz" to listOf("*150#"),
-        "ums" to listOf("*150#"),
+        "mobiuz" to listOf("*150#", "*151#"),
+        "ums" to listOf("*150#", "*151#"),
         "uzmobile" to listOf("*110#"),
         "uztelecom" to listOf("*110#"),
         "perfectum" to listOf("*110#"),
@@ -556,7 +556,12 @@ object SimInfoSync {
         var pending = pendingSnapshot(prefs, now, windowMs)
         // SMS qaysi SIM'ga kelganini tizim aytadi — raqam aynan shu SIM'ga yoziladi
         // (boshqa SIM'ning kutishiga adashib tushib qolmaydi).
-        if (subscriptionId >= 0) pending = pending.filterKeys { it == subscriptionId }
+        if (subscriptionId >= 0) {
+            val exact = pending.filterKeys { it == subscriptionId }
+            if (exact.isNotEmpty()) pending = exact
+            // aks holda tizim bergan subscription ID mos kelmadi (ba'zi qurilmalarda
+            // bo'ladi) — pastda eng yangi kutilayotgan SIM'ga yoziladi, pending bo'sh qoldirilmaydi
+        }
         // Eng yaqinda so'rov yuborilgan (va hali raqami bo'sh) SIM'ni tanlaymiz.
         val subId = pending.entries
             .filter { prefs.getString(KEY_NUMBER_PREFIX + it.key, "").isNullOrBlank() }
