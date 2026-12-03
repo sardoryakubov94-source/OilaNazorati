@@ -1,4 +1,7 @@
 /* Oila Nazorati — iPhone parent dashboard, aligned with Android feature hierarchy */
+body.ios-panel{background:#081326!important;color:#f4f7ff!important;min-height:100vh!important}
+body.ios-panel .top{background:rgba(8,19,38,.96)!important}
+body.ios-panel .screen{color:#f4f7ff!important}
 .ios-panel{
   color-scheme:dark;
   --ios-bg:#081326;--ios-surface:#12213a;--ios-surface-2:#172944;
