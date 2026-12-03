@@ -55,7 +55,7 @@
 .attachBtn{width:100%;border:1px dashed #dce2eb;background:#f8fafc;border-radius:13px;padding:14px;font-weight:800;color:#596578;cursor:pointer}
 .premiumStatusLine{color:#8993a2;font-size:13px;margin-bottom:16px}
 </style><style>.subtabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}.subtab{border:1px solid #dce2eb;background:#fff;color:#596578;border-radius:14px;padding:11px 8px;font-size:13px;font-weight:800;cursor:pointer;line-height:1.25}.subtab.on{background:#111827;color:#fff;border-color:#111827}</style>
-<script>if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)){document.documentElement.classList.add('ios-panel')}</script><link rel="stylesheet" href="ios-panel.css?v=20261203a">
+<script>if(new URLSearchParams(location.search).get('platform')==='ios'||/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)){document.documentElement.classList.add('ios-panel')}</script><link rel="stylesheet" href="ios-panel.css?v=20261203b">
 </head>
 <body>
 <div class="top"><div class="wrap head"><span class="logo"><img src="icons/app-logo.svg" alt="Oila Nazorati" style="width:32px;height:32px"></span><div><b>Oila Nazorati</b><small id="sub">Ota-ona paneli</small></div><button id="install" style="display:none">📲</button><button id="out" style="display:none">Chiqish</button></div></div>
