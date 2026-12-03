@@ -55,7 +55,21 @@
 .attachBtn{width:100%;border:1px dashed #dce2eb;background:#f8fafc;border-radius:13px;padding:14px;font-weight:800;color:#596578;cursor:pointer}
 .premiumStatusLine{color:#8993a2;font-size:13px;margin-bottom:16px}
 </style><style>.subtabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}.subtab{border:1px solid #dce2eb;background:#fff;color:#596578;border-radius:14px;padding:11px 8px;font-size:13px;font-weight:800;cursor:pointer;line-height:1.25}.subtab.on{background:#111827;color:#fff;border-color:#111827}</style>
-<script>if(new URLSearchParams(location.search).get('platform')==='ios'||/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)){document.documentElement.classList.add('ios-panel')}</script><link rel="stylesheet" href="ios-panel.css?v=20261203d">
+<script>(function(){var q=new URLSearchParams(location.search);if(q.get('platform')==='ios'||/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)){document.documentElement.classList.add('ios-panel');document.documentElement.setAttribute('data-on-ios-panel','1')}})()</script><link rel="stylesheet" href="ios-panel.css?v=20261203e"><style id="ios-panel-critical">
+html[data-on-ios-panel="1"],html[data-on-ios-panel="1"] body{background:#081326!important;color:#f4f7ff!important;color-scheme:dark}
+html[data-on-ios-panel="1"] .top,html[data-on-ios-panel="1"] .tabs{background:#0b1930!important;border-color:#263b5d!important;color:#f4f7ff!important}
+html[data-on-ios-panel="1"] .head b,html[data-on-ios-panel="1"] h1,html[data-on-ios-panel="1"] h2,html[data-on-ios-panel="1"] h3,html[data-on-ios-panel="1"] .title h2{color:#f4f7ff!important}
+html[data-on-ios-panel="1"] .head small,html[data-on-ios-panel="1"] .muted{color:#9aaac4!important}
+html[data-on-ios-panel="1"] .card,html[data-on-ios-panel="1"] .box,html[data-on-ios-panel="1"] .row,html[data-on-ios-panel="1"] .child,html[data-on-ios-panel="1"] .ss,html[data-on-ios-panel="1"] .family-card,html[data-on-ios-panel="1"] .premium-box{background:#12213a!important;border:1px solid #263b5d!important;color:#f4f7ff!important;box-shadow:0 8px 24px #0003!important}
+html[data-on-ios-panel="1"] .hero,html[data-on-ios-panel="1"] .loc,html[data-on-ios-panel="1"] .liveRow{background:linear-gradient(145deg,#142846,#10203a)!important;border:1px solid #2b4267!important;color:#f4f7ff!important}
+html[data-on-ios-panel="1"] .hero p,html[data-on-ios-panel="1"] .loc small,html[data-on-ios-panel="1"] .liveRow .liveTxt{color:#a9bad5!important}
+html[data-on-ios-panel="1"] .tabs button{background:#12213a!important;border:1px solid #263b5d!important;color:#a9bad5!important;border-radius:16px!important}
+html[data-on-ios-panel="1"] .tabs button.active{background:#1d4775!important;color:#fff!important;border-color:#3b8fe3!important}
+html[data-on-ios-panel="1"] .primary,html[data-on-ios-panel="1"] .family-card button,html[data-on-ios-panel="1"] .sheet button{background:#2479c8!important;color:#fff!important}
+html[data-on-ios-panel="1"] .code,html[data-on-ios-panel="1"] .codebox,html[data-on-ios-panel="1"] input{background:#0c1a30!important;color:#fff!important;border-color:#30496d!important}
+html[data-on-ios-panel="1"] .upsell{display:none!important}
+html[data-on-ios-panel="1"] .premiumBadge{background:linear-gradient(135deg,#8a6d1e,#e7bd4e)!important}
+</style>
 </head>
 <body><script>(function(){if(new URLSearchParams(location.search).get('platform')==='ios'){document.body.classList.add('ios-panel');document.documentElement.classList.add('ios-panel')}})()</script>
 <div class="top"><div class="wrap head"><span class="logo"><img src="icons/app-logo.svg" alt="Oila Nazorati" style="width:32px;height:32px"></span><div><b>Oila Nazorati</b><small id="sub">Ota-ona paneli</small></div><button id="install" style="display:none">📲</button><button id="out" style="display:none">Chiqish</button></div></div>
