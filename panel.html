@@ -252,7 +252,8 @@ async function renderPremiumScreen(){
   const box=$('premiumContent');
   box.innerHTML='<div class="loading">Yuklanmoqda…</div>';
   const premiumNow=await refreshParentEntitlement();
-  const badge=premiumNow?'<div class="premiumBadge"><svg viewBox="0 0 24 24"><path d="M12 17.27L18.18,21l-1.64,-7.03L22,9.24l-7.19,-0.61L12,2 9.19,8.63 2,9.24l5.46,4.73L5.82,21z"/></svg><div><b>PREMIUM FAOL</b><span>Barcha imkoniyatlar ochilgan — cheklovsiz foydalanmoqdasiz</span></div></div>':'<p class="premiumStatusLine">Hozircha Premium faol emas — kartalardan biriga to‘lov qilib, so‘rov yuboring</p>';
+  const badge=premiumNow?'<div class="premiumBadge"><svg viewBox="0 0 24 24"><path d="M12 17.27L18.18,21l-1.64,-7.03L22,9.24l-7.19,-0.61L12,2 9.19,8.63 2,9.24l5.46,4.73L5.82,21z"/></svg><div><b>'+(isAdminUser?'ADMIN — PREMIUM CHEKSIZ':'PREMIUM FAOL')+'</b><span>Barcha Premium imkoniyatlar ochilgan — to‘lov talab qilinmaydi</span></div></div>':'<p class="premiumStatusLine">Hozircha Premium faol emas — kartalardan biriga to‘lov qilib, so‘rov yuboring</p>';
+  if(premiumNow){box.innerHTML=badge;return}
   box.innerHTML=badge+'<div class="priceRow"><small>Bir martalik to‘lov. Bir marta to‘lab, butunlay Premium foydalanuvchi bo‘ling:</small><b>199 000 so‘m</b></div><div id="cardsBox"><div class="loading">Kartalar yuklanmoqda…</div></div><button id="attachBtn" class="attachBtn">📎 To‘lov skrinshotini biriktirish</button><input type="file" id="ssFile" accept="image/*" style="display:none"><p id="attachStatus" class="muted" style="font-size:12px">Hali skrinshot biriktirilmagan</p><button id="sendReq" class="primary" style="margin-top:8px">To‘lov qildim — so‘rov yuborish</button><p id="reqStatus" class="err"></p>';
   attachedScreenshotBase64='';
   $('attachBtn').onclick=()=>$('ssFile').click();
