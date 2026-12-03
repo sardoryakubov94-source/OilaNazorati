@@ -55,7 +55,7 @@
 .attachBtn{width:100%;border:1px dashed #dce2eb;background:#f8fafc;border-radius:13px;padding:14px;font-weight:800;color:#596578;cursor:pointer}
 .premiumStatusLine{color:#8993a2;font-size:13px;margin-bottom:16px}
 </style><style>.subtabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}.subtab{border:1px solid #dce2eb;background:#fff;color:#596578;border-radius:14px;padding:11px 8px;font-size:13px;font-weight:800;cursor:pointer;line-height:1.25}.subtab.on{background:#111827;color:#fff;border-color:#111827}</style>
-<script>(function(){var q=new URLSearchParams(location.search);if(q.get('platform')==='ios'||/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)){document.documentElement.classList.add('ios-panel');document.documentElement.setAttribute('data-on-ios-panel','1')}})()</script><link rel="stylesheet" href="ios-panel.css?v=20261203e"><style id="ios-panel-critical">
+<script>(function(){var q=new URLSearchParams(location.search);if(q.get('platform')==='ios'||/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)){document.documentElement.classList.add('ios-panel');document.documentElement.setAttribute('data-on-ios-panel','1')}})()</script><link rel="stylesheet" href="ios-panel.css?v=20261203f"><style id="ios-panel-critical">
 html[data-on-ios-panel="1"],html[data-on-ios-panel="1"] body{background:#081326!important;color:#f4f7ff!important;color-scheme:dark}
 html[data-on-ios-panel="1"] .top,html[data-on-ios-panel="1"] .tabs{background:#0b1930!important;border-color:#263b5d!important;color:#f4f7ff!important}
 html[data-on-ios-panel="1"] .head b,html[data-on-ios-panel="1"] h1,html[data-on-ios-panel="1"] h2,html[data-on-ios-panel="1"] h3,html[data-on-ios-panel="1"] .title h2{color:#f4f7ff!important}
@@ -200,7 +200,24 @@ let liveDocUnsub=null,liveLocUnsub=null,routeMapInst=null,cardsUnsub=null,attach
 function stopLiveListeners(){if(liveDocUnsub){liveDocUnsub();liveDocUnsub=null}if(liveLocUnsub){liveLocUnsub();liveLocUnsub=null}if(micActive)stopVoice(null,false)}
 async function load(t){stopLiveListeners();$('content').innerHTML='<div class="loading">Yuklanmoqda…</div>';try{if(t==='home')return home();if(t==='loc')return loc();if(t==='sms')return sms();if(t==='calls')return calls();if(t==='apps')return apps();if(t==='notif')return notif();if(t==='ss')return shots();if(t==='voice')return voice();if(t==='risk')return risk()}catch(e){console.error(e);$('content').innerHTML='<div class="empty">Ma’lumot yuklanmadi. Internet yoki Firebase ruxsatini tekshiring.</div>'}}
 function upsellHtml(){return'<div class="upsell"><b>⭐ Premium\u2018ga o\u2018ting</b><ul><li>Kontakt va raqamlarni ochiq ko\u2018rish imkoni</li><li>Kelgan SMS xabarlarni to\u2018liq o\u2018qish imkoni</li><li>Ijtimoiy tarmoqlardan kelgan xabarlarni bildirishnoma orqali kuzatib borish</li><li>Eng ko\u2018p foydalaniladigan ilovalardan har 15-30-60 daqiqada 3-5 tagacha ekran screenshotlarini ko\u2018rish</li><li>1 ta oila kodi orqali bir nechta bola qurilmasini qo\u2018shib kuzatish, bir nechta oila kodi yaratish</li></ul><button id="upsellBtn">Premium\u2018ni faollashtirish →</button></div>'}
-async function home(){const[l,s,c,a]=await Promise.all([sub('locations','vaqtMs',1),sub('sms','vaqtMs',30),sub('calls','boshlanishMs',30),sub('app_usage','boshlanishMs',30)]);let h=l[0]?'<div class="loc"><small>SO‘NGGI JOYLASHUV</small><b>'+Number(l[0].lat).toFixed(4)+'°, '+Number(l[0].lng).toFixed(4)+'°</b><small>'+fmt(l[0].vaqtMs)+'</small>'+miniMap(l[0].lat,l[0].lng)+'</div>':'<div class="empty">Joylashuv ma’lumoti yo‘q.</div>';$('content').innerHTML=(isPremiumParent?'':upsellHtml())+h+'<div class="summary"><div class="box"><small>SMS</small><b>'+s.length+'</b></div><div class="box"><small>Qo‘ng‘iroqlar</small><b>'+c.length+'</b></div><div class="box"><small>Ilovalar</small><b>'+a.length+'</b></div><div class="box"><small>Holat</small><b>Faol</b></div></div>';if($('upsellBtn'))$('upsellBtn').onclick=()=>{show('premiumScreen');renderPremiumScreen()}}
+
+function homePro(l,s,c,a){
+const I={mic:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',shield:'<svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="M12 8v4M12 15.5v.01"/></svg>',phone:'<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',chat:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>',apps:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',cam:'<svg viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'};
+const t0=dayRangeMs(todayStr())[0];
+const cnt=(arr,f)=>arr.filter(x=>Number(x[f]||0)>=t0).length;
+const go=t=>{const b=document.querySelector('#tabs [data-tab='+t+']');if(b)b.click()};
+let loc;
+if(l[0]){const la=Number(l[0].lat),ln=Number(l[0].lng),d=.006,bb=(ln-d)+','+(la-d)+','+(ln+d)+','+(la+d);
+const ago=Math.max(0,Math.round((Date.now()-Number(l[0].vaqtMs))/60000));
+const agoTxt=ago<1?'hozirgina':ago<60?ago+' daqiqa oldin':ago<1440?Math.floor(ago/60)+' soat oldin':Math.floor(ago/1440)+' kun oldin';
+const hm=new Date(Number(l[0].vaqtMs)).toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'});
+loc='<div class="pCard pLoc"><div class="lt"><div class="tag"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>SO‘NGGI JOYLASHUV</div><div class="tm">'+hm+' • '+agoTxt+'</div><div class="co">'+la.toFixed(5)+', '+ln.toFixed(5)+'</div><a class="go" target="_blank" rel="noopener" href="https://www.google.com/maps?q='+la+','+ln+'">Xaritada ko‘rish →</a></div><div class="mp"><iframe loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox='+bb+'&marker='+la+','+ln+'&layer=mapnik"></iframe></div></div>';
+}else loc='<div class="pCard pEmpty">Joylashuv ma’lumoti hali yo‘q.</div>';
+$('content').innerHTML='<div class="pCard pQuick"><button id="pqVoice"><span class="ic" style="background:rgba(77,163,255,.16);color:#6db4ff">'+I.mic+'</span><b>Ovoz</b><small>Jonli eshitish</small></button><button id="pqRisk"><span class="ic" style="background:rgba(245,181,68,.16);color:#f5b544">'+I.shield+'</span><b>Xavfsizlik</b><small>Muhim signallar</small></button></div>'+loc+'<div class="pSec">BUGUNGI NAZORAT</div><div class="pTiles"><button class="pTile t1" data-go="calls"><span class="ic">'+I.phone+'</span><span><b>'+cnt(c,'boshlanishMs')+' ta</b><small>Qo‘ng‘iroq</small></span></button><button class="pTile t2" data-go="sms"><span class="ic">'+I.chat+'</span><span><b>'+cnt(s,'vaqtMs')+' ta</b><small>SMS</small></span></button><button class="pTile t3" data-go="apps"><span class="ic">'+I.apps+'</span><span><b>'+cnt(a,'boshlanishMs')+' ta</b><small>Ilova</small></span></button><button class="pTile t4" data-go="ss"><span class="ic">'+I.cam+'</span><span><b>Ekran</b><small>Screenshot</small></span></button></div>';
+$('pqVoice').onclick=()=>go('voice');$('pqRisk').onclick=()=>go('risk');
+document.querySelectorAll('#content [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+}
+async function home(){const[l,s,c,a]=await Promise.all([sub('locations','vaqtMs',1),sub('sms','vaqtMs',30),sub('calls','boshlanishMs',30),sub('app_usage','boshlanishMs',30)]);if(document.documentElement.classList.contains('ios-panel'))return homePro(l,s,c,a);let h=l[0]?'<div class="loc"><small>SO‘NGGI JOYLASHUV</small><b>'+Number(l[0].lat).toFixed(4)+'°, '+Number(l[0].lng).toFixed(4)+'°</b><small>'+fmt(l[0].vaqtMs)+'</small>'+miniMap(l[0].lat,l[0].lng)+'</div>':'<div class="empty">Joylashuv ma’lumoti yo‘q.</div>';$('content').innerHTML=(isPremiumParent?'':upsellHtml())+h+'<div class="summary"><div class="box"><small>SMS</small><b>'+s.length+'</b></div><div class="box"><small>Qo‘ng‘iroqlar</small><b>'+c.length+'</b></div><div class="box"><small>Ilovalar</small><b>'+a.length+'</b></div><div class="box"><small>Holat</small><b>Faol</b></div></div>';if($('upsellBtn'))$('upsellBtn').onclick=()=>{show('premiumScreen');renderPremiumScreen()}}
 function miniMap(lat,lng){const d=0.006;const bbox=(lng-d)+','+(lat-d)+','+(lng+d)+','+(lat+d);return'<a class="mapEmbedWrap" target="_blank" href="https://www.google.com/maps?q='+lat+','+lng+'"><iframe class="mapEmbed" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox='+bbox+'&marker='+lat+','+lng+'&layer=mapnik"></iframe><span class="mapOpen">Kattalashtirish ↗</span></a>'}
 function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function dayRangeMs(dateStr){const s=new Date(dateStr+'T00:00:00');const start=s.getTime();return[start,start+86400000-1]}
@@ -579,4 +596,31 @@ $('close').onclick=()=>$('lightbox').classList.remove('active');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(console.error);
 </script>
 <script type="module" src="sim-panel.js"></script>
-</body></html>
+<script>
+(function(){
+if(!document.documentElement.classList.contains('ios-panel'))return;
+function init(){
+var h=document.getElementById('childName');
+if(h&&!document.querySelector('.proStatus')){var p=document.createElement('div');p.className='proStatus';p.innerHTML='<i></i>FAOL';h.parentNode.insertBefore(p,h.nextSibling)}
+var tabs=document.getElementById('tabs');if(!tabs||document.getElementById('moreTab'))return;
+var more=document.createElement('button');more.id='moreTab';
+more.innerHTML='<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Yana</span>';
+tabs.insertBefore(more,tabs.querySelector('[data-tab=apps]'));
+var colors={apps:'#8b4fd8',notif:'#2a7fd1',voice:'#1f9d65',ss:'#d98a14',risk:'#e0455f'};
+var names={apps:'Ilovalar',notif:'Bildirishnoma',voice:'Ovoz',ss:'Screenshot',risk:'Xavf signal'};
+var sh=document.createElement('div');sh.className='proMore';
+var html='<div class="pm"><div class="grab"></div><div class="pmg">';
+['apps','notif','voice','ss','risk'].forEach(function(k){
+var b=tabs.querySelector('[data-tab='+k+']');var svg=b?b.querySelector('svg').outerHTML:'';
+html+='<button data-k="'+k+'" class="'+(k==='risk'?'wide':'')+'"><span class="ic" style="background:'+colors[k]+'33;color:'+colors[k]+'">'+svg+'</span>'+names[k]+'</button>'});
+html+='</div></div>';sh.innerHTML=html;document.body.appendChild(sh);
+function close(){sh.classList.remove('open')}
+more.onclick=function(e){e.stopPropagation();sh.classList.add('open')};
+sh.onclick=function(e){if(e.target===sh)close()};
+sh.querySelectorAll('button').forEach(function(b){b.onclick=function(){close();var t=tabs.querySelector('[data-tab='+b.dataset.k+']');if(t)t.click()}});
+function sync(){var hid=['apps','notif','voice','ss','risk'].some(function(k){var t=tabs.querySelector('[data-tab='+k+']');return t&&t.classList.contains('active')});more.classList.toggle('active',hid)}
+new MutationObserver(sync).observe(tabs,{subtree:true,attributes:true,attributeFilter:['class']});sync();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script></body></html>
