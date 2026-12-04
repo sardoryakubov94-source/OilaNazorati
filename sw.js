@@ -1,5 +1,5 @@
 // Oila Nazorati — service worker v2026.10.09a
-const STYLE_VERSION='20261204a';
+const STYLE_VERSION='20261204b';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim())});
 self.addEventListener('fetch',e=>{

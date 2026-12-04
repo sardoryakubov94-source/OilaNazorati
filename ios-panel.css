@@ -133,8 +133,15 @@ html.ios-panel .av{border-radius:14px!important;background:linear-gradient(145de
 
 /* --- farzand profil kartasi (dashboard tepasi) --- */
 html.ios-panel #dashboard>.title{display:grid!important;grid-template-columns:60px 1fr auto!important;grid-template-areas:"av who prem" "bottom bottom bottom"!important;column-gap:14px!important;row-gap:14px!important;align-items:center;padding:18px!important;margin:0 0 14px!important;border-radius:26px;background:linear-gradient(150deg,#13294d,#0f2140 60%,#0d3a3b)!important;border:1px solid var(--ln2);box-shadow:0 16px 40px rgba(0,0,0,.35)}
-html.ios-panel #dashboard>.title>.avatarWrap{grid-area:av;width:58px;height:58px;filter:drop-shadow(0 8px 16px rgba(42,140,255,.35))}
-html.ios-panel #dashboard>.title>.avatarWrap svg{width:100%;height:100%;display:block}
+html.ios-panel #dashboard>.title>.avatarWrap{grid-area:av;position:relative;width:58px;height:58px;filter:drop-shadow(0 8px 16px rgba(42,140,255,.35))}
+html.ios-panel #dashboard>.title>.avatarWrap svg,html.ios-panel #dashboard>.title>.avatarWrap img{width:100%;height:100%;display:block;border-radius:50%;object-fit:cover}
+html.ios-panel #dashboard>.title>.avatarWrap img{display:none}
+html.ios-panel .avatarEditBtn{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:#1f6fe0;border:2px solid #0f2140;color:#fff;padding:0;line-height:1;cursor:pointer}
+html.ios-panel .avatarEditBtn:disabled{opacity:.6}
+.avatarWrap{position:relative;width:48px;height:48px;flex:0 0 auto}
+.avatarWrap svg,.avatarWrap img{width:100%;height:100%;display:block;border-radius:50%;object-fit:cover}
+.avatarWrap img{display:none}
+.avatarEditBtn{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:10px;background:#111827;border:2px solid #fff;color:#fff;padding:0;line-height:1;cursor:pointer}
 html.ios-panel #dashboard>.title>.who{grid-area:who;min-width:0;display:flex;flex-direction:column;align-self:center}
 html.ios-panel #dashboard>.title .nameRow{display:flex;align-items:center;gap:8px;min-width:0}
 html.ios-panel #dashboard>.title h2{font-size:21px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
