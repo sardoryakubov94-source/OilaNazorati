@@ -149,7 +149,7 @@ html.ios-panel #tabs button svg{width:23px!important;height:23px!important;margi
 html.ios-panel #tabs button br{display:none}
 html.ios-panel #tabs button:active{transform:scale(.92)}
 html.ios-panel #tabs button.active,html.ios-panel #tabs button#moreTab.active{background:rgba(77,163,255,.16)!important;color:#7cc0ff!important}
-html.ios-panel #tabs button[data-tab=apps],html.ios-panel #tabs button[data-tab=notif],html.ios-panel #tabs button[data-tab=voice],html.ios-panel #tabs button[data-tab=ss],html.ios-panel #tabs button[data-tab=risk]{display:none!important}
+html.ios-panel #tabs button[data-tab=apps],html.ios-panel #tabs button[data-tab=notif],html.ios-panel #tabs button[data-tab=voice],html.ios-panel #tabs button[data-tab=ss],html.ios-panel #tabs button[data-tab=risk],html.ios-panel #tabs button[data-tab=focus],html.ios-panel #tabs button[data-tab=shortcut]{display:none!important}
 html.ios-panel .screen{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
 
 /* --- "Yana" varag'i --- */
@@ -204,3 +204,34 @@ html.ios-panel #dashboard>.title #childId{margin-top:10px}
 .pTile b,.pTile small{display:block}
 .pTile small{margin-top:2px}
 .pQuick button{cursor:pointer}
+
+/* --- Kontrol rejim / Yorliq / Ism o'zgartirish: yangi komponentlar --- */
+.fSwitchRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;font-weight:700;border-top:1px solid rgba(0,0,0,.08);border-bottom:1px solid rgba(0,0,0,.08);margin:14px 0}
+.fSwitch{position:relative;display:inline-block;width:46px;height:27px;flex:0 0 auto}
+.fSwitch input{opacity:0;width:0;height:0}
+.fSlider{position:absolute;inset:0;background:#c7cdd6;border-radius:27px;transition:.2s;cursor:pointer}
+.fSlider:before{content:"";position:absolute;width:21px;height:21px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.fSwitch input:checked+.fSlider{background:#22c58b}
+.fSwitch input:checked+.fSlider:before{transform:translateX(19px)}
+.fCheckRow{display:flex;align-items:center;gap:10px;padding:11px 2px;font-size:14.5px;cursor:pointer}
+.fCheckRow input{width:19px;height:19px;flex:0 0 auto;accent-color:#22c58b}
+.fQuick{font-weight:700;border-top:1px dashed rgba(0,0,0,.12);padding-top:14px;margin-top:4px}
+.fList{max-height:280px;overflow-y:auto;border-radius:14px;margin-top:2px}
+.fList .fCheckRow{border-bottom:1px solid rgba(0,0,0,.06)}
+.fList .fCheckRow:last-child{border-bottom:0}
+.renameBtn{margin-left:auto!important;width:34px;height:34px;padding:0!important;display:grid;place-items:center;border-radius:50%!important;font-size:15px;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.12)!important}
+
+html.ios-panel .fSwitchRow{border-color:var(--ln)!important}
+html.ios-panel .fQuick{border-color:var(--ln)!important}
+html.ios-panel .fList{background:rgba(255,255,255,.03)!important;border:1px solid var(--ln)!important}
+html.ios-panel .fList .fCheckRow{border-color:var(--ln)!important}
+html.ios-panel .fSwitch input:not(:checked)+.fSlider{background:rgba(255,255,255,.16)!important}
+html.ios-panel #content .card,html.ios-panel #content>.card{background:linear-gradient(160deg,rgba(24,41,74,.92),rgba(15,29,54,.92))!important;border:1px solid var(--ln)!important;border-radius:var(--rad)!important;box-shadow:0 10px 30px rgba(0,0,0,.28)!important;padding:18px!important}
+html.ios-panel #content .card h2{font-size:19px!important;font-weight:800!important;letter-spacing:-.02em!important;margin-bottom:6px!important}
+html.ios-panel #content .card .muted{color:var(--mut)!important}
+html.ios-panel #content input.code,html.ios-panel #content select.code{background:rgba(255,255,255,.05)!important;border:1px solid var(--ln)!important;color:#fff!important;text-align:left!important}
+html.ios-panel #content .primary{background:linear-gradient(135deg,#2a8cff,#1f6fe0)!important;box-shadow:0 10px 24px rgba(42,140,255,.35)!important}
+html.ios-panel #content .secondary{background:rgba(255,255,255,.07)!important;color:#dbe7ff!important}
+html.ios-panel .modal .sheet{background:#14264a!important;color:#f3f7ff!important}
+html.ios-panel .modal .sheet h3{color:#fff!important}
+html.ios-panel .modal .sheet input.code{background:rgba(255,255,255,.06)!important;border:1px solid var(--ln2)!important;color:#fff!important;text-align:left!important}
