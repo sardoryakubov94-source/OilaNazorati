@@ -19,11 +19,17 @@ import java.util.WeakHashMap
 
 /**
  * Telegram'da musiqa pastda/tepada eshitilib turgandagi mini-panelga o'xshash:
- * [LiveListenService] faol bo'lgan paytda, ota-ona ilova ichida QAYSI
- * ekranda bo'lmasin (Ovoz ekranining o'zidan tashqari), tepada tor bir
+ * [LiveListenService] faol bo'lgan paytda, ota-ona ilova ICHIDA QAYSI
+ * bo'limda bo'lmasin (Ovoz ekranining o'zidan tashqari), tepada tor bir
  * panel chiqadi — bosilsa Ovoz ekraniga qaytaradi, ✕ bosilsa sessiyani
  * butunlay to'xtatadi. Shu orqali ota-ona ovozni tinglab turib, bir vaqtda
  * Screenshot yoki boshqa bo'limlarni ham ko'ra oladi.
+ *
+ * MUHIM: bu faqat ilova ICHIDAGI bo'limlar orasida o'tilganda davom etadi.
+ * Ota-ona ilovadan butunlay chiqsa (Uy tugmasi, boshqa ilovaga o'tish,
+ * so'nggi ilovalardan olib tashlash) — hech qanday Activity "started"
+ * holatda qolmaydi, shu lahzada ovoz ham avtomatik to'xtaydi (pastda
+ * [onActivityStopped]).
  *
  * [uz.oilanazorati.parentcontrol.util.PressFeedback] bilan bir xil andoza:
  * [Application.ActivityLifecycleCallbacks] orqali har bir ekranga o'rnatiladi.
@@ -32,20 +38,40 @@ object LiveListenBar {
     private val handler = Handler(Looper.getMainLooper())
     private val bars = WeakHashMap<Activity, LinearLayout>()
     private val pollers = WeakHashMap<Activity, Runnable>()
+    private var startedActivities = 0
+    private lateinit var appBackgroundedRunnable: Runnable
 
     fun install(app: Application) {
         app.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
             override fun onActivityResumed(activity: Activity) = attach(activity)
             override fun onActivityPaused(activity: Activity) = detach(activity)
             override fun onActivityCreated(a: Activity, b: Bundle?) {}
-            override fun onActivityStarted(a: Activity) {}
-            override fun onActivityStopped(a: Activity) {}
+            override fun onActivityStarted(a: Activity) {
+                startedActivities++
+                handler.removeCallbacks(appBackgroundedRunnable)
+            }
+            override fun onActivityStopped(a: Activity) {
+                startedActivities = (startedActivities - 1).coerceAtLeast(0)
+                if (startedActivities == 0) {
+                    // Ikkita ekran orasidagi oddiy o'tishda yangisi onStart
+                    // bo'lgandan KEYIN eskisi onStop bo'ladi — shu sabab bu
+                    // hech qachon 0 ga tushmaydi. 0 ga tushishi faqat ilova
+                    // butunlay fonga ketganini bildiradi. Kichik kechikish —
+                    // ekran o'chib-yonishi kabi holatlarda ehtiyot chorasi.
+                    handler.postDelayed(appBackgroundedRunnable, 800)
+                }
+            }
             override fun onActivitySaveInstanceState(a: Activity, b: Bundle) {}
             override fun onActivityDestroyed(a: Activity) {
                 bars.remove(a)
                 pollers.remove(a)
             }
         })
+        appBackgroundedRunnable = Runnable {
+            if (startedActivities == 0 && LiveListenState.phase != LiveListenState.Phase.IDLE) {
+                LiveListenService.stop(app)
+            }
+        }
     }
 
     private fun attach(activity: Activity) {

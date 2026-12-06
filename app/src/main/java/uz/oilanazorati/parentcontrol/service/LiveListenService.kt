@@ -35,8 +35,11 @@ import java.util.UUID
  * Nega kerak: avval Agora RtcEngine to'g'ridan-to'g'ri AmbientListenActivity
  * ichida yashardi — Activity yopilishi bilan (ekrandan chiqilsa, masalan
  * Screenshot bo'limiga o'tilsa) ovoz ham uzilib qolardi. Endi sessiya shu
- * xizmatda yashaydi: ota-ona boshqa bo'limlarga o'tsa ham, hatto ilovadan
- * butunlay chiqib ketsa ham (Telegram'da musiqa kabi), ovoz eshitilaverdi.
+ * xizmatda yashaydi: ota-ona ILOVA ICHIDA boshqa bo'limlarga o'tsa ham
+ * (Telegram'da musiqa bo'limidan chiqib boshqa ekranga o'tgandagi kabi)
+ * ovoz eshitilaverdi. Ammo ota-ona ILOVADAN BUTUNLAY chiqsa (Uy tugmasi,
+ * boshqa ilovaga o'tish, so'nggi ilovalardan olib tashlash) — ovoz ham
+ * avtomatik to'xtaydi; buni [LiveListenBar] kuzatib turadi.
  *
  * Holat [LiveListenState] orqali e'lon qilinadi — AmbientListenActivity va
  * [LiveListenBar] (barcha ekranlar tepasidagi mini-panel) shu holatni
