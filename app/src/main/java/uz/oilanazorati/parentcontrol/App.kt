@@ -11,6 +11,7 @@ class App : Application() {
         restoreSavedPairing(this)
         applySavedTheme(this)
         uz.oilanazorati.parentcontrol.util.PressFeedback.install(this)
+        uz.oilanazorati.parentcontrol.ui.LiveListenBar.install(this)
     }
 
     companion object {
