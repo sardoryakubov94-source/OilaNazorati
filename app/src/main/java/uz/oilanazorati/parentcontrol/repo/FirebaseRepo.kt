@@ -341,6 +341,25 @@ object FirebaseRepo {
     fun logCall(event: CallEvent) { childCollection("calls")?.add(event) }
     fun logSms(event: SmsEvent) { childCollection("sms")?.add(event) }
     fun logAppUsage(event: AppUsageEvent) { childCollection("app_usage")?.add(event) }
+
+    /**
+     * Ilova belgisini (ikonkasini) bir martalik yozadi — "Kontrol rejim" va
+     * boshqa ro'yxatlarda endi faqat matn emas, haqiqiy ikonka ko'rinishi
+     * uchun. Hujjat ID sifatida paket nomi ishlatiladi, shuning uchun bir xil
+     * ilova uchun qayta chaqirilsa ham hujjat ustidan yoziladi (dublikat yo'q).
+     */
+    fun uploadAppIcon(packageName: String, appName: String, iconBase64: String) {
+        val safeId = packageName.replace(Regex("[^A-Za-z0-9_.-]"), "_").take(200)
+        if (safeId.isBlank()) return
+        childCollection("installed_apps")?.document(safeId)?.set(
+            mapOf(
+                "packageName" to packageName,
+                "appName" to appName,
+                "iconBase64" to iconBase64,
+                "updatedAtMs" to System.currentTimeMillis()
+            )
+        )
+    }
     fun logLocation(event: LocationEvent) { childCollection("locations")?.add(event) }
 
     data class LinkedChildDevice(val id: String, val name: String, val platform: String, val supportedCapabilities: Set<String>? = null)

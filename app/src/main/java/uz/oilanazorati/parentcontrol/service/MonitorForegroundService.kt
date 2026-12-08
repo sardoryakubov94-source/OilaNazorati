@@ -8,10 +8,16 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.database.ContentObserver
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.AdaptiveIconDrawable
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
 import android.location.Location
 import android.os.Build
 import android.os.IBinder
 import android.provider.ContactsContract
+import android.util.Base64
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.google.android.gms.location.*
@@ -44,6 +50,16 @@ class MonitorForegroundService : Service() {
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private var lastUsageQueryMs = System.currentTimeMillis() - 60_000
+    // MUHIM: bu MUSTAHKAM (sinf darajasidagi) xarita bo'lishi SHART, pollAppUsage()
+    // ichidagi mahalliy o'zgaruvchi EMAS. Ilova ochilgani (MOVE_TO_FOREGROUND) va
+    // yopilgani (MOVE_TO_BACKGROUND) ko'pincha ikki xil so'rov (poll) oralig'ida
+    // sodir bo'ladi — masalan, bola 20 daqiqa YouTube ko'rsa-yu, so'rov har 5
+    // daqiqada bir marta ishga tushsa, "ochilgan" vaqt bitta chaqiriqda, "yopilgan"
+    // vaqt esa 3-4 chaqiriqdan keyin keladi. Xarita mahalliy bo'lsa, har safar
+    // bo'shatilib, mos kelmay qoladi va BUTUN sessiya hisobga olinmay qoladi (0
+    // daqiqa deb yoziladi) — aynan shu sabab uzoq foydalanishlar vaqti noto'g'ri
+    // (kam yoki yo'q) ko'rsatib kelgan.
+    private val openAppTimestamps = HashMap<String, Long>()
     private var contactsObserver: ContentObserver? = null
     private var smsSentObserver: ContentObserver? = null
     private var callLogObserver: ContentObserver? = null
@@ -473,14 +489,13 @@ class MonitorForegroundService : Service() {
         val usm = getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager ?: return
         val now = System.currentTimeMillis()
         val events = usm.queryEvents(lastUsageQueryMs, now)
-        val openTimestamps = HashMap<String, Long>()
         val event = UsageEvents.Event()
         while (events.hasNextEvent()) {
             events.getNextEvent(event)
             when (event.eventType) {
-                UsageEvents.Event.MOVE_TO_FOREGROUND -> openTimestamps[event.packageName] = event.timeStamp
+                UsageEvents.Event.MOVE_TO_FOREGROUND -> openAppTimestamps[event.packageName] = event.timeStamp
                 UsageEvents.Event.MOVE_TO_BACKGROUND -> {
-                    val start = openTimestamps.remove(event.packageName)
+                    val start = openAppTimestamps.remove(event.packageName)
                     if (start != null) {
                         val durationSec = ((event.timeStamp - start) / 1000).coerceAtLeast(0)
                         // 10 soniyadan qisqa o'tishlar (ilovalar orasida tez almashish) yozilmaydi: har bir yozuv
@@ -495,10 +510,19 @@ class MonitorForegroundService : Service() {
                                     davomiylikSoniya = durationSec
                                 )
                             )
+                            ensureAppIconUploaded(event.packageName)
                         }
                     }
                 }
             }
+        }
+        // Ehtiyot chorasi: juda kam uchraydigan holatlarda (masalan, ilova
+        // o'chirilib tashlansa va MOVE_TO_BACKGROUND hech qachon kelmasa)
+        // xarita cheksiz o'sib ketmasligi uchun 24 soatdan eskirgan "ochiq"
+        // yozuvlarni tashlab yuboramiz.
+        if (openAppTimestamps.isNotEmpty()) {
+            val staleBefore = now - 24L * 60 * 60 * 1000
+            openAppTimestamps.values.removeAll { it < staleBefore }
         }
         lastUsageQueryMs = now
     }
@@ -510,6 +534,44 @@ class MonitorForegroundService : Service() {
             pm.getApplicationLabel(ai).toString()
         } catch (e: PackageManager.NameNotFoundException) {
             packageName
+        }
+    }
+
+    private val iconUploadPrefs by lazy { getSharedPreferences("uploaded_app_icons", Context.MODE_PRIVATE) }
+
+    /**
+     * Ota-ona paneli (Kontrol rejim va boshqa ro'yxatlar) endi faqat matn
+     * emas, haqiqiy ilova belgisini ko'rsatishi uchun: har bir paket uchun
+     * BIR MARTA ikonkani olib, kichraytirib, Firestore'ga yozadi. Keyingi
+     * safar xuddi shu paket ko'rinsa, mahalliy belgi (SharedPreferences)
+     * orqali qayta yuklanmaydi — internetni behuda ishlatmaslik uchun.
+     */
+    private fun ensureAppIconUploaded(packageName: String) {
+        if (iconUploadPrefs.contains(packageName)) return
+        try {
+            val pm = packageManager
+            val drawable: Drawable = pm.getApplicationIcon(packageName)
+            val size = 128
+            val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            if (Build.VERSION.SDK_INT >= 26 && drawable is AdaptiveIconDrawable) {
+                drawable.setBounds(0, 0, size, size)
+                drawable.draw(canvas)
+            } else if (drawable is BitmapDrawable && drawable.bitmap != null) {
+                canvas.drawBitmap(
+                    Bitmap.createScaledBitmap(drawable.bitmap, size, size, true), 0f, 0f, null
+                )
+            } else {
+                drawable.setBounds(0, 0, size, size)
+                drawable.draw(canvas)
+            }
+            val out = java.io.ByteArrayOutputStream()
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+            val base64 = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+            FirebaseRepo.uploadAppIcon(packageName, appLabelFor(packageName), base64)
+            iconUploadPrefs.edit().putBoolean(packageName, true).apply()
+        } catch (t: Throwable) {
+            // Ikonka olinmasa ham, foydalanish vaqti yozilishiga xalaqit bermasin.
         }
     }
 

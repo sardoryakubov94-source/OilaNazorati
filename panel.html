@@ -55,7 +55,7 @@
 .attachBtn{width:100%;border:1px dashed #dce2eb;background:#f8fafc;border-radius:13px;padding:14px;font-weight:800;color:#596578;cursor:pointer}
 .premiumStatusLine{color:#8993a2;font-size:13px;margin-bottom:16px}
 </style><style>.subtabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}.subtab{border:1px solid #dce2eb;background:#fff;color:#596578;border-radius:14px;padding:11px 8px;font-size:13px;font-weight:800;cursor:pointer;line-height:1.25}.subtab.on{background:#111827;color:#fff;border-color:#111827}</style>
-<script>(function(){var q=new URLSearchParams(location.search);if(q.get('platform')==='ios'||/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)){document.documentElement.classList.add('ios-panel');document.documentElement.setAttribute('data-on-ios-panel','1')}})()</script><link rel="stylesheet" href="ios-panel.css?v=20261204b"><style id="ios-panel-critical">
+<script>(function(){var q=new URLSearchParams(location.search);if(q.get('platform')==='ios'||/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)){document.documentElement.classList.add('ios-panel');document.documentElement.setAttribute('data-on-ios-panel','1')}})()</script><link rel="stylesheet" href="ios-panel.css?v=20261207a"><style id="ios-panel-critical">
 html[data-on-ios-panel="1"],html[data-on-ios-panel="1"] body{background:#081326!important;color:#f4f7ff!important;color-scheme:dark}
 html[data-on-ios-panel="1"] .top,html[data-on-ios-panel="1"] .tabs{background:#0b1930!important;border-color:#263b5d!important;color:#f4f7ff!important}
 html[data-on-ios-panel="1"] .head b,html[data-on-ios-panel="1"] h1,html[data-on-ios-panel="1"] h2,html[data-on-ios-panel="1"] h3,html[data-on-ios-panel="1"] .title h2{color:#f4f7ff!important}
@@ -272,17 +272,37 @@ const listEl=$('fmList');
 function setListEnabled(en){listEl.style.opacity=en?1:.4;listEl.querySelectorAll('input').forEach(i=>i.disabled=!en)}
 $('fmQuick').onchange=()=>setListEnabled(!$('fmQuick').checked);
 let fmApps=[];
+let fmIcons=new Map();
+let fmTodayMin=new Map();
 try{
 const qs=await getDocs(query(collection(db,'families',family,'children',child,'app_usage'),orderBy('boshlanishMs','desc'),limit(400)));
 const seen=new Map();
-qs.forEach(d=>{const v=d.data()||{};const pkg=v.paketNomi;if(pkg&&!seen.has(pkg))seen.set(pkg,v.ilovaNomi||pkg)});
+const[t0,t1]=dayRangeMs(todayStr());
+qs.forEach(d=>{
+const v=d.data()||{};const pkg=v.paketNomi;
+if(!pkg)return;
+if(!seen.has(pkg))seen.set(pkg,v.ilovaNomi||pkg);
+const ms=Number(v.boshlanishMs||0);
+if(ms>=t0&&ms<=t1)fmTodayMin.set(pkg,(fmTodayMin.get(pkg)||0)+Math.round(Number(v.davomiylikSoniya||0)/60));
+});
 fmApps=[...seen.entries()].sort((a,b)=>a[1].localeCompare(b[1],'uz'));
 }catch(e){fmApps=[]}
+try{
+const iq=await getDocs(collection(db,'families',family,'children',child,'installed_apps'));
+iq.forEach(d=>{const v=d.data()||{};if(v.packageName&&v.iconBase64)fmIcons.set(v.packageName,v.iconBase64)});
+}catch(e){}
+const fallbackIcon='<svg viewBox="0 0 24 24" class="fAppIconFallback"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 12h8M12 8v8" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>';
 if(!fmApps.length){
 listEl.innerHTML='<div class="empty">Hali dastur tarixi yo‘q. Farzand telefonida biror ilova ishlatilgandan so‘ng, u shu yerda ko‘rinadi.</div>';
 }else{
 const allowed=new Set(cur.allowedPackages||[]);
-listEl.innerHTML=fmApps.map(([pkg,name])=>'<label class="fCheckRow"><input type="checkbox" value="'+esc(pkg)+'" '+(allowed.has(pkg)?'checked':'')+'><span>'+esc(name)+'</span></label>').join('');
+listEl.innerHTML=fmApps.map(([pkg,name])=>{
+const icon64=fmIcons.get(pkg);
+const iconHtml=icon64?'<img class="fAppIcon" src="data:image/png;base64,'+icon64+'" alt="">':fallbackIcon;
+const mins=fmTodayMin.get(pkg);
+const todayTxt=mins?('Bugun: '+mins+' daqiqa'):'Bugun ishlatilmagan';
+return '<label class="fCheckRow fAppRow"><input type="checkbox" value="'+esc(pkg)+'" '+(allowed.has(pkg)?'checked':'')+'>'+iconHtml+'<span class="fAppMeta"><b>'+esc(name)+'</b><small>'+todayTxt+'</small></span></label>';
+}).join('');
 }
 setListEnabled(!$('fmQuick').checked);
 $('fmSave').onclick=async()=>{
