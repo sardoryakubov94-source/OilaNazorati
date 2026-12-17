@@ -84,8 +84,24 @@ service cloud.firestore {
           ).data.ownerUid == request.auth.uid;
       }
 
+      // MUHIM TUZATISH: ilgari bu yerda shunchaki "request.resource.data.ownerUid
+      // == request.auth.uid" deb qo'yilgan edi. Lekin mijoz (ota-ona paneli)
+      // tasodifiy kod band qilinmaganini tekshirish uchun avval o'sha kodga
+      // GET so'rov yuborardi — "allow get: if isRealOwner()" esa hali
+      // MAVJUD BO'LMAGAN hujjat uchun doim yolg'on edi (hali yo'q hujjatning
+      // "egasi" bo'lish mumkin emas), shu sabab bu GET har doim "Missing or
+      // insufficient permissions" bilan rad etilardi — YANGI foydalanuvchi
+      // birinchi marta oila yaratmoqchi bo'lganda xuddi shu xato chiqardi.
+      // Endi tekshiruv to'g'ridan-to'g'ri shu CREATE qoidasining o'ziga
+      // ko'chirildi (!exists bilan): mijoz endi oldindan GET so'ramaydi,
+      // faqat yozishga urinadi — kod band bo'lsa, Firestore yozishning o'zini
+      // rad etadi, bo'sh bo'lsa, muvaffaqiyatli yoziladi. Bu usul avvalgi
+      // "oldin tekshir, keyin yoz" usulidan ham xavfsizroq: ikki kishi bir
+      // xil tasodifiy kodga AYNAN bir vaqtda urinsa ham, faqat bittasi
+      // yutadi (poyga holati bo'lmaydi).
       allow create: if isRealUser() &&
-        request.resource.data.ownerUid == request.auth.uid;
+        request.resource.data.ownerUid == request.auth.uid &&
+        !exists(/databases/$(database)/documents/families/$(familyCode));
 
       allow get, update, delete: if isRealOwner();
 
